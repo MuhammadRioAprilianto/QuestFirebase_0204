@@ -6,7 +6,7 @@ import kotlinx.coroutines.tasks.await
 
 interface RepositorySiswa {
     suspend fun getDataSiswa(): List<Siswa>
-    suspend fun PostDataSiswa(siswa: Siswa)
+    suspend fun postDataSiswa(siswa: Siswa)
     suspend fun getSatuSiswa(id: Long): Siswa?
     suspend fun editSatuSiswa(id: Long, siswa: Siswa)
     suspend fun deleteSatuSiswa(id: Long)
@@ -19,7 +19,7 @@ class FirebaseRepositorySiswa : RepositorySiswa {
         return try {
             collection.get().await().documents.map { doc ->
                 Siswa(
-                    id = doc.getLong("id") ?:0,
+                    id = doc.getLong("id")?.toLong() ?: 0,
                     nama = doc.getString("nama") ?: "",
                     alamat = doc.getString("alamat") ?: "",
                     telpon = doc.getString("telpon") ?: ""
@@ -30,8 +30,8 @@ class FirebaseRepositorySiswa : RepositorySiswa {
         }
     }
 
-    override suspend fun PostDataSiswa(siswa: Siswa) {
-        val docRef = if (Siswa.id == 0L) collection.document() else collection.document(siswa.id.toString())
+    override suspend fun postDataSiswa(siswa: Siswa) {
+        val docRef = if (siswa.id == 0L) collection.document() else collection.document(siswa.id.toString())
         val data = hashMapOf(
             "id" to (siswa.id.takeIf { it != 0L } ?: docRef.id.hashCode()),
             "nama" to siswa.nama,
